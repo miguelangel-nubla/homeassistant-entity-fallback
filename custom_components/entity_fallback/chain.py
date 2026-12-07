@@ -273,8 +273,11 @@ async def run_with_idle_timeout[R](
 
     The clock starts with the first chunk the buffer receives and restarts
     with every later one, so a slow source (an LLM still thinking or writing,
-    a person still talking) is never held against the engine.
+    a person still talking) is never held against the engine. It never starts
+    before this engine does: input that arrived while an earlier engine was
+    being tried is not held against the next one either.
     """
+    started = hass.loop.time()
     task = hass.async_create_task(coro, "entity_fallback_engine", eager_start=True)
     try:
         while not task.done():
@@ -287,7 +290,7 @@ async def run_with_idle_timeout[R](
                 finally:
                     waiter.cancel()
                 continue
-            remaining = buffer.last_activity + timeout - hass.loop.time()
+            remaining = max(buffer.last_activity, started) + timeout - hass.loop.time()
             if remaining <= 0:
                 raise EngineFailed(f"no result within {timeout:g} s")
             await asyncio.wait({task}, timeout=remaining)

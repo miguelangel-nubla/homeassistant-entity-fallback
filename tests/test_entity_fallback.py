@@ -50,6 +50,9 @@ class FakeTTS(tts.TextToSpeechEntity):
             return None, None
         if self.mode == "hang":
             await asyncio.Event().wait()
+        if self.mode == "slow":
+            # Answers within the timeout, but not at once (a cloud engine).
+            await asyncio.sleep(0.15)
         return "mp3", f"{self.name}:{message}".encode()
 
 
@@ -481,6 +484,14 @@ async def test_tts_slow_text_is_not_held_against_the_engine(
 
     assert await _speak(hass, slow_answer()) == b"primary:uno|"
     assert _problem(hass, "tts") == "off"
+
+
+async def test_tts_fallback_gets_its_own_timeout(hass: HomeAssistant) -> None:
+    """Time a hung primary used up is not taken from the fallback after it."""
+    primary, backup = FakeTTS("primary", "hang"), FakeTTS("backup", "slow")
+    await _setup(hass, "tts", [primary, backup], timeout=0.2)
+
+    assert await _speak(hass, "hola") == b"backup:hola"
 
 
 async def test_tts_mid_stream_failure_is_not_retried(hass: HomeAssistant) -> None:
