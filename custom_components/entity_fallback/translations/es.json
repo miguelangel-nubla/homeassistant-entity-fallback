@@ -169,6 +169,10 @@
         "fetch_timeout": {
           "name": "Tiempo de descarga",
           "description": "Segundos que tienen los reproductores para descargar el audio."
+        },
+        "pre_announce": {
+          "name": "Aviso previo",
+          "description": "Si Music Assistant toca su aviso sonoro antes del mensaje. Vacío para lo que decida Music Assistant, que es sin aviso. Los demás reproductores lo ignoran."
         }
       }
     }

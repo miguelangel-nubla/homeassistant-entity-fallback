@@ -47,3 +47,6 @@ speak:
           step: 0.5
           unit_of_measurement: s
           mode: box
+    pre_announce:
+      selector:
+        boolean:

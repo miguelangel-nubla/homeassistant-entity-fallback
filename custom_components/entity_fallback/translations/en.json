@@ -169,6 +169,10 @@
         "fetch_timeout": {
           "name": "Fetch timeout",
           "description": "Seconds the media players get to fetch the audio."
+        },
+        "pre_announce": {
+          "name": "Pre-announcement chime",
+          "description": "Whether Music Assistant plays its chime before the message. Empty for Music Assistant's choice, which is no chime. Other media players ignore it."
         }
       }
     }

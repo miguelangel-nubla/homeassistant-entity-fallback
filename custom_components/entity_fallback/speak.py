@@ -27,6 +27,7 @@ from homeassistant.components.media_player import (
     ATTR_MEDIA_ANNOUNCE,
     ATTR_MEDIA_CONTENT_ID,
     ATTR_MEDIA_CONTENT_TYPE,
+    ATTR_MEDIA_EXTRA,
     SERVICE_PLAY_MEDIA,
     MediaType,
 )
@@ -60,6 +61,11 @@ ATTR_OPTIONS = "options"
 ATTR_CACHE = "cache"
 ATTR_REQUIRE = "require"
 ATTR_FETCH_TIMEOUT = "fetch_timeout"
+ATTR_PRE_ANNOUNCE = "pre_announce"
+# The key Music Assistant reads from a play request's extra data. Without it,
+# Music Assistant only plays its chime for addresses that look like Home
+# Assistant's own speech URL, which the addresses given here do not.
+EXTRA_USE_PRE_ANNOUNCE = "use_pre_announce"
 
 REQUIRE_ALL = "all"
 REQUIRE_ANY = "any"
@@ -93,6 +99,7 @@ SPEAK_SCHEMA = probatio.Schema(
         probatio.Optional(
             ATTR_FETCH_TIMEOUT, default=DEFAULT_FETCH_TIMEOUT
         ): probatio.All(probatio.Coerce(float), probatio.Range(min=0.5, max=120)),
+        probatio.Optional(ATTR_PRE_ANNOUNCE): cv.boolean,
     }
 )
 
@@ -242,16 +249,23 @@ async def _async_play(
     deliveries: dict[str, Delivery],
 ) -> dict[str, str]:
     """Tell every speaker to play its URL. Return the ones that refused, and why."""
+    request: dict[str, object] = {
+        ATTR_MEDIA_CONTENT_TYPE: MediaType.MUSIC,
+        ATTR_MEDIA_ANNOUNCE: True,
+    }
+    if ATTR_PRE_ANNOUNCE in call.data:
+        request[ATTR_MEDIA_EXTRA] = {
+            EXTRA_USE_PRE_ANNOUNCE: call.data[ATTR_PRE_ANNOUNCE]
+        }
 
     async def play(player: str, token: str) -> None:
         await hass.services.async_call(
             MEDIA_PLAYER_DOMAIN,
             SERVICE_PLAY_MEDIA,
             {
+                **request,
                 ATTR_ENTITY_ID: player,
                 ATTR_MEDIA_CONTENT_ID: media_source_id(token),
-                ATTR_MEDIA_CONTENT_TYPE: MediaType.MUSIC,
-                ATTR_MEDIA_ANNOUNCE: True,
             },
             blocking=True,
             context=call.context,

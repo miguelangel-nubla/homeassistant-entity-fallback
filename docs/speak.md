@@ -35,6 +35,7 @@ It does not wait for the whole message: speakers start playing while a long mess
 | `cache` | `true` | Keep the audio, so the same message is not made again. |
 | `require` | `all` | `all`: fail unless every media player fetched the audio. `any`: one is enough. |
 | `fetch_timeout` | `10` | Seconds the media players get to fetch the audio. |
+| `pre_announce` | not sent | `true` or `false`: whether Music Assistant plays its chime before the message. Other media players ignore it. |
 
 ## What it returns
 
@@ -69,3 +70,4 @@ With `require: all` a response always has every media player as `delivered`; any
 - Each media player is asked separately, so players of one group may start a moment apart.
 - The address a speaker is given is signed by Home Assistant and is longer than the one `tts.speak` hands out. A device that cannot handle long addresses will not fetch it, and the action reports it as `not_fetched`.
 - An address stops working five minutes after the action ran.
+- Music Assistant plays its pre-announcement chime by itself only for `tts.speak` addresses. Here it plays none unless `pre_announce: true` is given; that turns the chime on whatever the player's own chime setting says.

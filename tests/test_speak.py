@@ -35,8 +35,10 @@ class FakeSpeaker(MediaPlayerEntity):
         self.urls: list[str] = []
         self.heard: list[bytes] = []
         self.statuses: list[int] = []
+        self.extras: list[dict | None] = []
 
     async def async_play_media(self, media_type, media_id, **kwargs) -> None:
+        self.extras.append(kwargs.get("extra"))
         if self.mode == "reject":
             raise HomeAssistantError("speaker is offline")
         # As media player integrations do: resolve the media source to a URL.
@@ -109,6 +111,28 @@ async def test_announcement_reaches_every_speaker(hass: HomeAssistant, house) ->
     assert speakers["kitchen"].urls != speakers["office"].urls
     assert speakers["kitchen"].heard == [b"primary:hola"]
     assert speakers["office"].heard == [b"primary:hola"]
+
+
+async def test_no_pre_announce_sends_no_extra_data(hass: HomeAssistant, house) -> None:
+    speakers = await house([FakeTTS("primary")], kitchen="ok")
+
+    await speak(hass, "kitchen")
+
+    # Home Assistant fills in an empty extra when none is given.
+    assert speakers["kitchen"].extras == [{}]
+
+
+@pytest.mark.parametrize("wanted", [True, False])
+async def test_pre_announce_reaches_every_speaker(
+    hass: HomeAssistant, house, wanted: bool
+) -> None:
+    """Music Assistant reads the chime choice from the play request's extra data."""
+    speakers = await house([FakeTTS("primary")], kitchen="ok", office="ok")
+
+    await speak(hass, "kitchen", "office", pre_announce=wanted)
+
+    assert speakers["kitchen"].extras == [{"use_pre_announce": wanted}]
+    assert speakers["office"].extras == [{"use_pre_announce": wanted}]
 
 
 async def test_no_engine_speaking_is_an_error_and_no_speaker_is_bothered(

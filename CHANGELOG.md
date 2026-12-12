@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The speak action: `pre_announce` asks Music Assistant players for their chime before the message. Music Assistant plays none for the action's addresses on its own, because it only recognises those of `tts.speak`.
+
 ## 0.3.0
 
 - **The speak action.** `entity_fallback.speak` says a message on media players and fails when it was not delivered: when no audio was produced, when a media player refused, or when one never fetched the audio. It returns each media player's outcome and works with any text-to-speech entity. See [The speak action](docs/speak.md).
