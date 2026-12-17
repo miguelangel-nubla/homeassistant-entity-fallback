@@ -33,10 +33,15 @@ class FakeTTS(tts.TextToSpeechEntity):
     _attr_supported_options = [tts.ATTR_VOICE, tts.ATTR_PREFERRED_FORMAT]
 
     def __init__(
-        self, name: str, mode: str = "ok", languages: list[str] | None = None
+        self,
+        name: str,
+        mode: str = "ok",
+        languages: list[str] | None = None,
+        delay: float = 0,
     ) -> None:
         self._attr_name = name
         self.mode = mode
+        self.delay = delay
         self.calls: list[tuple[str, str, dict]] = []
         if languages:
             self._attr_supported_languages = languages
@@ -44,6 +49,7 @@ class FakeTTS(tts.TextToSpeechEntity):
 
     async def async_get_tts_audio(self, message, language, options):
         self.calls.append((message, language, options))
+        await asyncio.sleep(self.delay)
         if self.mode == "fail":
             raise HomeAssistantError("boom")
         if self.mode == "empty":
@@ -89,9 +95,11 @@ class FakeSTT(stt.SpeechToTextEntity):
         mode: str = "ok",
         languages: list[str] | None = None,
         text: str | None = None,
+        delay: float = 0,
     ) -> None:
         self._attr_name = name
         self.mode = mode
+        self.delay = delay
         self._languages = languages or ["es"]
         self.text = text
         self.heard: list[tuple[str, bytes]] = []
@@ -105,6 +113,7 @@ class FakeSTT(stt.SpeechToTextEntity):
             raise HomeAssistantError("connection refused")
         audio = b"".join([chunk async for chunk in stream])
         self.heard.append((metadata.language, audio))
+        await asyncio.sleep(self.delay)
         if self.mode == "fail":
             raise HomeAssistantError("boom")
         if self.mode == "error":
@@ -483,6 +492,22 @@ async def test_tts_slow_text_is_not_held_against_the_engine(
     assert _problem(hass, "tts") == "off"
 
 
+async def test_tts_each_engine_gets_the_whole_timeout(
+    hass: HomeAssistant,
+) -> None:
+    """A primary that is slow to fail leaves the next engine its full timeout.
+
+    The text is complete before any engine starts, so the clock cannot restart
+    on new text: it has to restart for each engine.
+    """
+    primary = FakeTTS("primary", "fail", delay=0.15)
+    backup = FakeTTS("backup", delay=0.1)
+    await _setup(hass, "tts", [primary, backup], timeout=0.2)
+
+    assert await _speak(hass, "hola") == b"backup:hola"
+    assert _problem(hass, "tts") == "on"
+
+
 async def test_tts_mid_stream_failure_is_not_retried(hass: HomeAssistant) -> None:
     """Part of the answer was already heard; a second voice must not restart it."""
     primary, backup = (
@@ -601,6 +626,20 @@ async def test_stt_long_speech_is_not_held_against_the_engine(
     result = await _listen(hass, *[b"x"] * 8, gap=0.1)
 
     assert result.text == "primary"
+
+
+async def test_stt_each_engine_gets_the_whole_timeout(
+    hass: HomeAssistant,
+) -> None:
+    """A primary that is slow to fail leaves the next engine its full timeout."""
+    primary = FakeSTT("primary", "fail", delay=0.15)
+    backup = FakeSTT("backup", delay=0.1)
+    await _setup(hass, "stt", [primary, backup], timeout=0.2)
+
+    result = await _listen(hass, b"x")
+
+    assert result.text == "backup"
+    assert _problem(hass, "stt") == "on"
 
 
 async def test_stt_fallback_language_is_matched(hass: HomeAssistant) -> None:

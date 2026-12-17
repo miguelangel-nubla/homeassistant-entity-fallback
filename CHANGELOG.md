@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Each engine gets the whole timeout. When the text or audio was already complete, the timeout was shared by the whole chain: a primary that took most of it to fail (an unreachable host takes about 3 s) left the next engines too little to answer, and the request failed although a fallback was working.
+
 ## 0.4.1
 
 - Diagnostics: the values of an engine's options are redacted, except the voice. They are free-form, so one could be a secret.

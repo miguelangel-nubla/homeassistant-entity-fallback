@@ -20,7 +20,7 @@ A request whose own input breaks off (the language model fails halfway through t
 
 ## Timeouts
 
-The timeout is an **idle** timeout, not a limit on the whole request. A language model that is slow to write, or a person who talks for a long time, is not held against the engine. Each kind defines what "silent" means; the defaults are in [Configuration](configuration.md#the-chain).
+The timeout is an **idle** timeout, not a limit on the whole request. A language model that is slow to write, or a person who talks for a long time, is not held against the engine. Each engine gets the whole timeout from when it is tried, so time spent on engines that failed before it is not held against it either. Each kind defines what "silent" means; the defaults are in [Configuration](configuration.md#the-chain).
 
 ## Circuit breaker
 
