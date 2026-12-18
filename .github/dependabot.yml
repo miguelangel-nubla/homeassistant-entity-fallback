@@ -13,7 +13,8 @@ updates:
       actions:
         patterns: ["*"]
 
-  # The Home Assistant version the tests run against, and the tools. The
+  # The Home Assistant version the tests run against (pytest-homeassistant
+  # brings the homeassistant of its own version), and the tools. The
   # requirements of Home Assistant's components in pyproject.toml follow Home
   # Assistant's own manifests: a test names the ones to change after a bump.
   - package-ecosystem: uv
@@ -24,8 +25,6 @@ updates:
     cooldown:
       default-days: 14
     groups:
-      home-assistant:
-        patterns: ["homeassistant", "pytest-homeassistant"]
       tools:
         patterns: ["ruff", "mypy", "pytest-cov"]
     ignore:

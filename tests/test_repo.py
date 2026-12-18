@@ -61,15 +61,17 @@ def test_the_tests_run_on_a_supported_home_assistant() -> None:
     pins = _pins()
     minimum = json.loads((ROOT / "hacs.json").read_text())["homeassistant"]
 
-    assert pins["homeassistant"] == pins["pytest-homeassistant"]
-    assert release._key(pins["homeassistant"]) >= release._key(minimum)
+    # It brings the homeassistant of its own version. A second pin would have to
+    # change in the same step, which Dependabot cannot do.
+    assert "homeassistant" not in pins
+    assert release._key(pins["pytest-homeassistant"]) >= release._key(minimum)
 
 
 def test_component_requirements_are_those_of_the_pinned_home_assistant() -> None:
     """Home Assistant does not install what its components need; pyproject.toml
     lists it. After a Home Assistant bump this names what to change there."""
     pins = _pins()
-    if pins["homeassistant"] != HA_VERSION:
+    if pins["pytest-homeassistant"] != HA_VERSION:
         pytest.skip(f"running on Home Assistant {HA_VERSION}, not the pinned one")
     import homeassistant.components as components
 

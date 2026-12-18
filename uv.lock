@@ -1356,7 +1356,6 @@ dependencies = [
     { name = "ha-ffmpeg" },
     { name = "hassil" },
     { name = "home-assistant-intents" },
-    { name = "homeassistant" },
     { name = "mutagen" },
     { name = "pytest-homeassistant" },
 ]
@@ -1374,7 +1373,6 @@ requires-dist = [
     { name = "ha-ffmpeg", specifier = "==3.2.2" },
     { name = "hassil", specifier = "==3.12.1" },
     { name = "home-assistant-intents", specifier = "==2026.10.27" },
-    { name = "homeassistant", specifier = "==2026.11.1" },
     { name = "mutagen", specifier = "==1.48.1" },
     { name = "pytest-homeassistant", specifier = "==2026.11.1" },
 ]

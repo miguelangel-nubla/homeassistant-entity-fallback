@@ -3,11 +3,12 @@ name = "homeassistant-entity-fallback"
 version = "0"
 description = "Tests for the Entity Fallback integration, run in a real Home Assistant core"
 requires-python = ">=3.14.2"
-# The Home Assistant version the tests run against. hacs.json holds the minimum
-# version the integration supports.
+# The Home Assistant version the tests run against: pytest-homeassistant requires
+# the homeassistant of its own version. Pinning that here as well would block
+# Dependabot, which moves one pin at a time. hacs.json holds the minimum version
+# the integration supports.
 dependencies = [
     "pytest-homeassistant==2026.11.1",
-    "homeassistant==2026.11.1",
     # Requirements of the tts component; versions from its and ffmpeg's manifests.
     "mutagen==1.48.1",
     "ha-ffmpeg==3.2.2",
