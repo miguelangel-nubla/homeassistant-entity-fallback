@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.1
 
 - Diagnostics: the values of an engine's options are redacted, except the voice. They are free-form, so one could be a secret.
 
