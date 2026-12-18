@@ -8,14 +8,14 @@ requires-python = ">=3.14.2"
 # Dependabot, which moves one pin at a time. hacs.json holds the minimum version
 # the integration supports.
 dependencies = [
-    "pytest-homeassistant==2026.11.1",
+    "pytest-homeassistant==2026.12.0",
     # Requirements of the tts component; versions from its and ffmpeg's manifests.
     "mutagen==1.48.1",
     "ha-ffmpeg==3.2.2",
     # Requirements of the conversation component, from its manifest.
     "gazetteer-matcher==1.1.0",
-    "hassil==3.12.1",
-    "home-assistant-intents==2026.10.27",
+    "hassil==3.13.1",
+    "home-assistant-intents==2026.12.1",
 ]
 
 [tool.uv]
