@@ -492,6 +492,14 @@ async def test_tts_slow_text_is_not_held_against_the_engine(
     assert _problem(hass, "tts") == "off"
 
 
+async def test_tts_fallback_gets_its_own_timeout(hass: HomeAssistant) -> None:
+    """Time a hung primary used up is not taken from the fallback after it."""
+    primary, backup = FakeTTS("primary", "hang"), FakeTTS("backup", delay=0.15)
+    await _setup(hass, "tts", [primary, backup], timeout=0.2)
+
+    assert await _speak(hass, "hola") == b"backup:hola"
+
+
 async def test_tts_each_engine_gets_the_whole_timeout(
     hass: HomeAssistant,
 ) -> None:

@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Speech-to-text chains: **Pass on an empty transcription**, per engine. An engine that only knows a fixed set of sentences, such as speech-to-phrase, returns an empty transcription when it does not recognise what it heard, so a misheard command never reached the next engine. With the option on, that engine hands the audio on without being counted as failing. See [Closed-vocabulary engines](docs/stt.md#closed-vocabulary-engines).
-- Each engine gets the whole timeout. When the text or audio was already complete, the timeout was shared by the whole chain: a primary that took most of it to fail (an unreachable host takes about 3 s) left the next engines too little to answer, and the request failed although a fallback was working.
+- Each engine gets the whole timeout. When the text or audio was already complete, the timeout was shared by the whole chain: a primary that took most of it to fail (an unreachable host takes about 3 s) left the next engines too little to answer, and the request failed although a fallback was working. Reported in #2 and fixed in #1, thanks @isaackehle and @andrzejsantocki.
 
 ## 0.4.1
 
