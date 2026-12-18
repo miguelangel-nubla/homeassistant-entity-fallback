@@ -1293,3 +1293,30 @@ async def test_diagnostics_describe_the_chain(hass: HomeAssistant) -> None:
     assert primary["failure"]["error"] == "boom"
     assert backup["exists"] is True
     assert backup["failure"] is None
+
+
+async def test_diagnostics_redact_engine_options(hass: HomeAssistant) -> None:
+    from custom_components.entity_fallback.diagnostics import (
+        async_get_config_entry_diagnostics,
+    )
+
+    options = {"voice": "amy", "api_key": "hunter2", "extra": {"token": "hunter2"}}
+    overrides = {
+        "tts.primary": {"language": "es-ES"},
+        "tts.backup": {"language": "en_US", "options": options},
+    }
+    entry = await _setup(
+        hass, "tts", [FakeTTS("primary"), FakeTTS("backup")], overrides=overrides
+    )
+
+    data = await async_get_config_entry_diagnostics(hass, entry)
+    assert "hunter2" not in str(data)
+    redacted = {"voice": "amy", "api_key": "**REDACTED**", "extra": "**REDACTED**"}
+    assert data["engines"][1]["options"] == redacted
+    assert data["entry"]["options"]["overrides"] == {
+        "tts.primary": {"language": "es-ES"},
+        "tts.backup": {"language": "en_US", "options": redacted},
+    }
+    # The chain itself keeps the real values.
+    assert entry.options["overrides"] == overrides
+    assert entry.runtime_data.engines[1].options == options

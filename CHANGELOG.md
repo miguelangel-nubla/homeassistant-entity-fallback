@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Diagnostics: the values of an engine's options are redacted, except the voice. They are free-form, so one could be a secret.
+
 ## 0.4.0
 
 - The speak action: `pre_announce` asks Music Assistant players for their chime before the message. Music Assistant plays none for the action's addresses on its own, because it only recognises those of `tts.speak`.

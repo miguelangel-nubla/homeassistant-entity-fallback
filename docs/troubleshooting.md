@@ -31,7 +31,7 @@ Home Assistant changed how its text-to-speech cache works, so the [clean-up](tts
 
 Open an [issue](https://github.com/miguelangel-nubla/homeassistant-entity-fallback/issues) with:
 
-- The diagnostics of the chain: **Settings → Devices & services → Entity Fallback**, the chain's menu, **Download diagnostics**. They hold the chain's settings and each engine's state, and no credentials.
+- The diagnostics of the chain: **Settings → Devices & services → Entity Fallback**, the chain's menu, **Download diagnostics**. They hold the chain's settings and each engine's state. The values of an engine's options are redacted, except the voice.
 
   [![Open Entity Fallback in your Home Assistant.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=entity_fallback)
 
