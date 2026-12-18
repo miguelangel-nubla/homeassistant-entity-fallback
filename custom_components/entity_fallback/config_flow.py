@@ -79,9 +79,7 @@ def _schema(kind: str, current: dict[str, Any], with_name: bool) -> probatio.Sch
     """Return the form of a chain, filled with its current settings."""
     fields: dict[Any, Any] = {}
     if with_name:
-        fields[probatio.Required(CONF_NAME, default=f"{kind.upper()} fallback")] = (
-            TextSelector()
-        )
+        fields[probatio.Required(CONF_NAME, default=KINDS[kind].name)] = TextSelector()
     fields.update(
         {
             probatio.Required(

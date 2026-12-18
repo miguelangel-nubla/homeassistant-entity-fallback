@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A new conversation chain is named `Conversation fallback` by default, not `CONVERSATION fallback`.
+
 ## 0.5.0
 
 - Speech-to-text chains: **Pass on an empty transcription**, per engine. An engine that only knows a fixed set of sentences, such as speech-to-phrase, returns an empty transcription when it does not recognise what it heard, so a misheard command never reached the next engine. With the option on, that engine hands the audio on without being counted as failing. See [Closed-vocabulary engines](docs/stt.md#closed-vocabulary-engines).

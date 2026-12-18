@@ -12,7 +12,7 @@ Everything except the kind can be changed later with **Configure** on the chain.
 
 | Field | Default | Meaning |
 | :--- | :--- | :--- |
-| Name | | Names the chain's entities and sets their ids: a text-to-speech chain named `TTS fallback` is `tts.tts_fallback`. See [Entities](entities.md). |
+| Name | `TTS fallback`, `STT fallback`, `Conversation fallback` | Names the chain's entities and sets their ids: a text-to-speech chain named `TTS fallback` is `tts.tts_fallback`. See [Entities](entities.md). |
 | Engines | | The entities of the chain, in order of preference. The first is the **primary**. Drag to reorder. |
 | Timeout | 5 s text-to-speech, 8 s speech-to-text, 30 s conversation | How long an engine may stay silent before the next one is tried. What exactly is timed differs by kind: see [text-to-speech](tts.md#timeout), [speech-to-text](stt.md#timeout) and [conversation](conversation.md#timeout). |
 | Cooldown | 300 s | How long a failed engine is skipped. See [the circuit breaker](how-it-works.md#circuit-breaker). |

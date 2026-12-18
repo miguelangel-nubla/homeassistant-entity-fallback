@@ -1313,6 +1313,23 @@ async def test_stt_engine_form_shows_and_clears_pass_on_empty(
 
 
 @pytest.mark.parametrize(
+    ("kind", "name"),
+    [
+        ("tts", "TTS fallback"),
+        ("stt", "STT fallback"),
+        ("conversation", "Conversation fallback"),
+    ],
+)
+async def test_flow_suggests_a_name_per_kind(
+    hass: HomeAssistant, kind: str, name: str
+) -> None:
+    result = await _start_flow(hass, kind)
+
+    key = next(k for k in result["data_schema"].schema if str(k) == "name")
+    assert key.default() == name
+
+
+@pytest.mark.parametrize(
     ("engines", "error"),
     [([], "no_engines"), (["tts.primary", "tts.primary"], "duplicate_engines")],
 )

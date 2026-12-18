@@ -15,7 +15,7 @@ CI runs the same checks, hassfest and the HACS check on every push. Every week i
 
 | File | What it holds |
 | :--- | :--- |
-| `const.py` | `KINDS`: the supported entity domains and their default timeouts. |
+| `const.py` | `KINDS`: the supported entity domains, with the default timeout and name of a new chain. |
 | `chain.py` | What every kind shares: the engine order, the circuit breaker, the replayable input stream, the idle timeout. |
 | `tts.py`, `stt.py`, `conversation.py` | One module per kind: the entity that wraps the engines. |
 | `sensor.py`, `binary_sensor.py` | The "served by" and problem sensors, the same for every kind. |
@@ -27,7 +27,7 @@ CI runs the same checks, hassfest and the HACS check on every push. Every week i
 ## Adding a kind
 
 1. Add its module next to `tts.py`, named after the entity domain.
-2. Add an entry to `KINDS` in `const.py`.
+2. Add an entry to `KINDS` in `const.py`, with its default timeout and chain name.
 3. Add its `config.step.<kind>` and `config.step.user.menu_options.<kind>` strings to every file in `translations/`.
 4. If its engines take more than a language and a timeout, extend the per-engine form in `config_flow.py`.
 5. Add its page under `docs/` and link it from the README, and give it a row where [Configuration](configuration.md) lists defaults.
