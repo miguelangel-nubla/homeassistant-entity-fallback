@@ -13,10 +13,24 @@ An engine fails when:
 
 - its entity does not exist or is unavailable;
 - it raises an error;
-- it returns nothing (no audio, or an error instead of a result);
+- it returns no audio, or an error instead of a result;
 - it stays silent longer than the timeout.
 
 A request whose own input breaks off (the language model fails halfway through the text, the microphone disconnects) is not a failure of the engine. The request fails, no engine is blamed, and the others are not tried with the same broken input.
+
+## What the chain can tell apart
+
+What an engine gives back is one of three things, and the chain treats each one differently:
+
+| The engine gives | For example | The chain |
+| :--- | :--- | :--- |
+| An error | It raises an error, returns an error result or no audio, or times out. | Tries the next engine. |
+| Nothing | An empty transcription. | Returns it, unless the engine is set to [pass it on](stt.md#closed-vocabulary-engines) (speech-to-text only). |
+| An answer | Text, audio, an agent's reply. | Returns it. |
+
+An answer is not checked. An engine that is not sure still answers with its best guess: speech-to-text that misheard, or an agent that says ["I did not understand"](conversation.md#an-error-answer-is-still-an-answer). The chain receives the same thing whether the engine was sure or guessing, because Home Assistant passes on the text without a score of how sure the engine was. So a wrong guess never triggers failover.
+
+What can help is a setting in the engine itself that turns a weak guess into nothing or an error. The chain then sees that, and acts on it as the table says. If the engine has no such setting, Entity Fallback cannot tell its guesses from its answers.
 
 ## Timeouts
 

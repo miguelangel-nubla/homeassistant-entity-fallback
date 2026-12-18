@@ -20,6 +20,7 @@ from .const import (
     CONF_LANGUAGE,
     CONF_OPTIONS,
     CONF_OVERRIDES,
+    CONF_PASS_ON_EMPTY,
     CONF_TIMEOUT,
     DEFAULT_COOLDOWN,
     KINDS,
@@ -48,6 +49,8 @@ class EngineConfig:
     timeout: float
     language: str | None = None
     options: dict[str, Any] = field(default_factory=dict)
+    pass_on_empty: bool = False
+    """Speech-to-text: an empty transcription goes on to the next engine."""
 
 
 class Chain:
@@ -74,6 +77,9 @@ class Chain:
                 ),
                 language=overrides.get(entity_id, {}).get(CONF_LANGUAGE),
                 options=dict(overrides.get(entity_id, {}).get(CONF_OPTIONS) or {}),
+                pass_on_empty=bool(
+                    overrides.get(entity_id, {}).get(CONF_PASS_ON_EMPTY, False)
+                ),
             )
             for entity_id in conf.get(CONF_ENGINES, [])
         ]
@@ -136,14 +142,20 @@ class Chain:
         self._notify()
 
     @callback
-    def record_success(self, engine: EngineConfig) -> None:
-        """Close the engine's breaker and note that it served the request."""
+    def record_working(self, engine: EngineConfig) -> None:
+        """Close the engine's breaker: it answered, whoever serves the request."""
         self._skip_until.pop(engine.entity_id, None)
         self._async_cancel_skip_timer(engine.entity_id)
         if self.failures.pop(engine.entity_id, None):
             _LOGGER.info(
                 "%s (%s): %s is working again", self.name, self.kind, engine.entity_id
             )
+            self._notify()
+
+    @callback
+    def record_success(self, engine: EngineConfig) -> None:
+        """Close the engine's breaker and note that it served the request."""
+        self.record_working(engine)
         self.served_by = engine.entity_id
         self.served_at = dt_util.utcnow().isoformat()
         if not self.is_primary(engine):

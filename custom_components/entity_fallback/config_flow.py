@@ -38,6 +38,7 @@ from .const import (
     CONF_LANGUAGE,
     CONF_OPTIONS,
     CONF_OVERRIDES,
+    CONF_PASS_ON_EMPTY,
     CONF_TIMEOUT,
     DEFAULT_COOLDOWN,
     DOMAIN,
@@ -174,6 +175,8 @@ def _engine_schema(
             [SelectOptionDict(value=v.voice_id, label=v.name) for v in voices]
         )
     fields[probatio.Optional(CONF_TIMEOUT)] = _seconds(120)
+    if kind == "stt":
+        fields[probatio.Optional(CONF_PASS_ON_EMPTY)] = BooleanSelector()
     if kind == "tts":
         fields[probatio.Optional(CONF_OTHER_OPTIONS)] = ObjectSelector()
     return probatio.Schema(fields)
@@ -191,6 +194,8 @@ def _engine_form_values(override: dict[str, Any]) -> dict[str, Any]:
         values[CONF_TIMEOUT] = timeout
     if options:
         values[CONF_OTHER_OPTIONS] = options
+    if override.get(CONF_PASS_ON_EMPTY):
+        values[CONF_PASS_ON_EMPTY] = True
     return values
 
 
@@ -213,6 +218,8 @@ def _engine_override(
         override[CONF_OPTIONS] = options
     if (timeout := user_input.get(CONF_TIMEOUT)) is not None:
         override[CONF_TIMEOUT] = float(timeout)
+    if user_input.get(CONF_PASS_ON_EMPTY):
+        override[CONF_PASS_ON_EMPTY] = True
     return override, errors
 
 
@@ -241,7 +248,7 @@ class _ChainFlow:
     async def async_step_engine(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Set the language, voice and timeout of the next engine."""
+        """Set the language, voice, timeout and the like of the next engine."""
         errors: dict[str, str] = {}
         overrides: dict[str, Any] = self._settings[CONF_OVERRIDES]
         if user_input is not None:

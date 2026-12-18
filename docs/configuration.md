@@ -32,6 +32,7 @@ Every field is optional. An empty field leaves the decision to the chain.
 | Voice | text-to-speech | The voice this engine speaks with. | The engine's default voice. |
 | Timeout | all | This engine's own timeout. | The chain's timeout. |
 | Other options | text-to-speech | Any other options the engine accepts, as YAML. | None. |
+| Pass on an empty transcription | speech-to-text | An empty transcription from this engine goes on to the next engine. For engines with a fixed set of sentences: see [Closed-vocabulary engines](stt.md#closed-vocabulary-engines). | An empty transcription is the answer. |
 
 Languages and voices are listed from what the engine reports. Both also accept typed values, because an engine that is off reports nothing. The voice list is for the language that was set when the form opened: after changing the language, save and open the form again to pick from that language's voices.
 

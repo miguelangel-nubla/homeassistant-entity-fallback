@@ -616,6 +616,83 @@ async def test_stt_silence_is_not_a_failure(hass: HomeAssistant) -> None:
     assert _problem(hass, "stt") == "off"
 
 
+async def test_stt_empty_passes_on_when_the_engine_is_set_to(
+    hass: HomeAssistant,
+) -> None:
+    """A closed-vocabulary primary that heard nothing it knows is not a failure."""
+    primary, backup = FakeSTT("primary", text=""), FakeSTT("backup")
+    await _setup(
+        hass,
+        "stt",
+        [primary, backup],
+        overrides={"stt.primary": {"pass_on_empty": True}},
+    )
+
+    result = await _listen(hass, b"ab", b"cd", gap=0.02)
+
+    assert result.text == "backup"
+    assert backup.heard == [("es", b"abcd")]
+    assert _problem(hass, "stt") == "off"
+    assert _served_by(hass, "stt").state == "stt.backup"
+    # Not skipped: the next request goes to the primary again.
+    await _listen(hass, b"ef")
+    assert len(primary.heard) == 2
+
+
+async def test_stt_empty_everywhere_is_still_silence(hass: HomeAssistant) -> None:
+    primary, backup = FakeSTT("primary", text=" "), FakeSTT("backup", text="")
+    await _setup(
+        hass,
+        "stt",
+        [primary, backup],
+        overrides={"stt.primary": {"pass_on_empty": True}},
+    )
+
+    result = await _listen(hass, b"ab")
+
+    assert result == stt.SpeechResult("", stt.SpeechResultState.SUCCESS)
+    assert _served_by(hass, "stt").state == "stt.backup"
+
+
+async def test_stt_empty_is_kept_when_the_next_engine_fails(
+    hass: HomeAssistant,
+) -> None:
+    """The engine that passed is the answer, and is not blamed."""
+    primary, backup = FakeSTT("primary", text=""), FakeSTT("backup", "fail")
+    await _setup(
+        hass,
+        "stt",
+        [primary, backup],
+        overrides={"stt.primary": {"pass_on_empty": True}},
+    )
+
+    result = await _listen(hass, b"ab")
+
+    assert result == stt.SpeechResult("", stt.SpeechResultState.SUCCESS)
+    assert _problem(hass, "stt") == "off"
+    assert _served_by(hass, "stt").state == "stt.primary"
+
+
+async def test_stt_passing_on_empty_clears_an_earlier_failure(
+    hass: HomeAssistant,
+) -> None:
+    primary, backup = FakeSTT("primary", "fail"), FakeSTT("backup")
+    await _setup(
+        hass,
+        "stt",
+        [primary, backup],
+        cooldown=0,
+        overrides={"stt.primary": {"pass_on_empty": True}},
+    )
+    await _listen(hass, b"ab")
+    assert _problem(hass, "stt") == "on"
+
+    primary.mode, primary.text = "ok", ""
+    await _listen(hass, b"cd")
+
+    assert _problem(hass, "stt") == "off"
+
+
 async def test_stt_long_speech_is_not_held_against_the_engine(
     hass: HomeAssistant,
 ) -> None:
@@ -1187,7 +1264,44 @@ async def test_stt_engine_form_has_no_voice(hass: HomeAssistant) -> None:
         result["flow_id"],
         {**_CHAIN, "per_engine": True, "name": "x", "engines": ["stt.primary"]},
     )
-    assert [str(key) for key in result["data_schema"].schema] == ["language", "timeout"]
+    assert [str(key) for key in result["data_schema"].schema] == [
+        "language",
+        "timeout",
+        "pass_on_empty",
+    ]
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"pass_on_empty": True}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"]["overrides"] == {"stt.primary": {"pass_on_empty": True}}
+
+
+async def test_stt_engine_form_shows_and_clears_pass_on_empty(
+    hass: HomeAssistant,
+) -> None:
+    entry = await _setup(
+        hass,
+        "stt",
+        [FakeSTT("primary")],
+        overrides={"stt.primary": {"pass_on_empty": True}},
+    )
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**_CHAIN, "per_engine": True, "engines": ["stt.primary"]}
+    )
+    shown = {
+        str(key): key.description["suggested_value"]
+        for key in result["data_schema"].schema
+        if key.description
+    }
+    assert shown == {"pass_on_empty": True}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"pass_on_empty": False}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.options["overrides"] == {}
 
 
 @pytest.mark.parametrize(

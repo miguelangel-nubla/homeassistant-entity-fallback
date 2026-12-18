@@ -18,6 +18,8 @@ CONF_OVERRIDES = "overrides"
 # Per-engine override keys.
 CONF_LANGUAGE = "language"
 CONF_OPTIONS = "options"
+# Speech-to-text: an empty transcription goes on to the next engine.
+CONF_PASS_ON_EMPTY = "pass_on_empty"
 
 # Seconds a failed engine is skipped before it is tried again.
 DEFAULT_COOLDOWN = 300.0

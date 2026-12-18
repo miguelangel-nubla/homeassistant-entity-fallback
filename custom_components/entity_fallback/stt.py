@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import AsyncIterable
 from dataclasses import replace
 from typing import Any
@@ -34,6 +35,8 @@ from .chain import (
     describe,
     run_with_idle_timeout,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(
@@ -169,9 +172,16 @@ class FallbackSpeechToText(SpeechToTextEntity):
         """Return the transcription of the first engine that gives one.
 
         An empty transcription is a result (nobody spoke), not a failure.
+        An engine set to pass on empty hands the audio to the next engine
+        instead: a closed-vocabulary engine such as speech-to-phrase returns
+        nothing when it heard words it does not know. That engine is working,
+        so it is not blamed; if no later engine hears more, its empty result
+        is the answer.
         """
         chain = self._chain
         audio = ReplayBuffer[bytes](self.hass, stream)
+        # The first engine that passed on an empty transcription, and its result.
+        empty: tuple[EngineConfig, SpeechResult] | None = None
         try:
             for engine in chain.candidates():
                 try:
@@ -182,10 +192,23 @@ class FallbackSpeechToText(SpeechToTextEntity):
                         break
                     chain.record_failure(engine, describe(err))
                     continue
+                if engine.pass_on_empty and not (result.text or "").strip():
+                    _LOGGER.debug(
+                        "%s: %s heard nothing it knows, trying the next engine",
+                        chain.name,
+                        engine.entity_id,
+                    )
+                    chain.record_working(engine)
+                    empty = empty or (engine, result)
+                    continue
                 chain.record_success(engine)
                 return result
         finally:
             audio.cancel()
+        if empty is not None:
+            engine, result = empty
+            chain.record_success(engine)
+            return result
         return SpeechResult(None, SpeechResultState.ERROR)
 
     async def _async_try_engine(

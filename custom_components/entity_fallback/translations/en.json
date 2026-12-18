@@ -65,13 +65,15 @@
           "language": "Language",
           "voice": "Voice",
           "timeout": "Timeout",
-          "other_options": "Other options"
+          "other_options": "Other options",
+          "pass_on_empty": "Pass on an empty transcription"
         },
         "data_description": {
           "language": "The language to ask this engine for. Empty: the requested language, or the closest one the engine supports. An engine that is off lists no languages; type the code.",
           "voice": "The voice this engine speaks with. Empty: the engine's default. The list is for the language that was set when this form opened; any other voice id can be typed.",
           "timeout": "Seconds this engine may stay silent. Empty: the chain's timeout.",
-          "other_options": "Other options to send to this engine, as YAML."
+          "other_options": "Other options to send to this engine, as YAML.",
+          "pass_on_empty": "Speech-to-text: when this engine hears nothing it knows, the next engine gets the same audio. Turn on for engines with a fixed set of sentences, such as speech-to-phrase. Not counted as a failure."
         }
       }
     },
@@ -106,13 +108,15 @@
           "language": "Language",
           "voice": "Voice",
           "timeout": "Timeout",
-          "other_options": "Other options"
+          "other_options": "Other options",
+          "pass_on_empty": "Pass on an empty transcription"
         },
         "data_description": {
           "language": "The language to ask this engine for. Empty: the requested language, or the closest one the engine supports. An engine that is off lists no languages; type the code.",
           "voice": "The voice this engine speaks with. Empty: the engine's default. The list is for the language that was set when this form opened; any other voice id can be typed.",
           "timeout": "Seconds this engine may stay silent. Empty: the chain's timeout.",
-          "other_options": "Other options to send to this engine, as YAML."
+          "other_options": "Other options to send to this engine, as YAML.",
+          "pass_on_empty": "Speech-to-text: when this engine hears nothing it knows, the next engine gets the same audio. Turn on for engines with a fixed set of sentences, such as speech-to-phrase. Not counted as a failure."
         }
       }
     },
