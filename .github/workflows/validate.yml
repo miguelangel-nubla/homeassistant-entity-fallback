@@ -60,8 +60,11 @@ jobs:
       matrix:
         include:
           - channel: stable
+            homeassistant: homeassistant
             packages: pytest-homeassistant homeassistant
           - channel: beta
+            homeassistant: >-
+              --prerelease explicit "homeassistant>=$MINIMUM"
             packages: >-
               --prerelease explicit
               "pytest-homeassistant>=$MINIMUM" "homeassistant>=$MINIMUM"
@@ -73,7 +76,13 @@ jobs:
       - run: uv venv --python 3.14 .venv-latest
       # hacs.json holds the oldest supported Home Assistant; its betas count.
       - run: echo "MINIMUM=$(jq -r .homeassistant hacs.json)b0" >> "$GITHUB_ENV"
-      - run: uv pip install --python .venv-latest ${{ matrix.packages }} mutagen ha-ffmpeg gazetteer-matcher hassil home-assistant-intents
+      # Home Assistant goes in first, alone: it ships the versions of its
+      # dependencies that it supports (package_constraints.txt), and the rest
+      # is installed within them. Without that the newest release of a
+      # dependency is picked, which Home Assistant may not work with yet.
+      - run: uv pip install --python .venv-latest ${{ matrix.homeassistant }}
+      - run: echo "CONSTRAINTS=$(.venv-latest/bin/python -c 'from importlib.resources import files; print(files("homeassistant") / "package_constraints.txt")')" >> "$GITHUB_ENV"
+      - run: uv pip install --python .venv-latest --constraint "$CONSTRAINTS" ${{ matrix.packages }} mutagen ha-ffmpeg gazetteer-matcher hassil home-assistant-intents
       - run: .venv-latest/bin/python -c "import homeassistant.const as c; print('Home Assistant', c.__version__)"
       - run: .venv-latest/bin/python -m pytest -q
 
